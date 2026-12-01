@@ -1,0 +1,11 @@
+streamlit>=1.57
+numpy>=1.26
+sentence-transformers>=3.0
+chromadb>=0.5
+langchain-community>=0.3
+langchain-text-splitters>=0.3
+langchain-google-genai>=2.0
+pypdf>=5.0
+python-dotenv>=1.0
+pymupdf>=1.27.2
+langchain-groq
