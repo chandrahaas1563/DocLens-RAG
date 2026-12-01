@@ -1,4 +1,4 @@
-"""Shared extraction for PDF, DOCX and CSV, with honest source locations."""
+"""Shared extraction for PDF, DOCX, CSV and TXT, with honest source locations."""
 import csv
 import io
 import posixpath
@@ -33,8 +33,10 @@ def load_documents(path, *, enable_ocr=True, ocr_language='eng', csv_header=True
         docs = load_docx(path, enable_ocr, ocr_language, vision_reader)
     elif kind == 'csv':
         docs = load_csv(path, csv_header, csv_encoding, csv_delimiter)
+    elif kind == 'txt':
+        docs = load_txt(path)
     else:
-        raise ValueError('Supported formats: PDF, DOCX and CSV. Save legacy .doc files as .docx first.')
+        raise ValueError('Supported formats: PDF, DOCX, CSV and TXT. Save legacy .doc files as .docx first.')
     for doc in docs:
         doc.metadata['file_type'] = kind
         if not doc.page_content.strip():
@@ -61,6 +63,23 @@ def detect_csv_encoding(data):
     except UnicodeDecodeError:
         # Common legacy Excel CSV encoding. Its identity cannot be proven from bytes.
         return 'cp1252'
+
+
+def load_txt(path):
+    data = path.read_bytes()
+    encoding = detect_csv_encoding(data)
+    try:
+        text = data.decode(encoding)
+    except UnicodeError as exc:
+        raise ValueError('TXT encoding could not be read. Save the file as UTF-8 and retry.') from exc
+    if not text.strip():
+        return []
+    metadata = {'location': 'Text document', 'ocr_used': False,
+                'vision_used': False, 'text_encoding': encoding}
+    if encoding == 'cp1252':
+        metadata['warning'] = ('Text encoding inferred as Windows-1252. '
+                               'If characters look wrong, save as UTF-8 and upload again.')
+    return [Document(page_content=text, metadata=metadata)]
 
 
 def load_csv(path, has_header=True, encoding='auto', delimiter='auto'):

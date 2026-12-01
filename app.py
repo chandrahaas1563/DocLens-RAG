@@ -24,7 +24,7 @@ UPLOAD_DIR.mkdir(exist_ok=True)
 
 st.set_page_config(page_title='Document RAG Assistant', page_icon='📚', layout='wide')
 st.title('📚 Document RAG Assistant')
-st.caption('Read PDF, Word (.docx), and CSV files, preview extracted text, and ask questions.')
+st.caption('Read PDF, Word (.docx), CSV, and TXT files, preview extracted text, and ask questions.')
 
 @st.cache_resource(show_spinner='Loading embedding model...')
 def cached_model():
@@ -76,7 +76,7 @@ if uses_rag:
 
 st.header('📄 Upload & Add your documents')
 # st.subheader('Add your documents')
-uploaded_files = st.file_uploader('Choose PDF, Word (.docx), or CSV files', type=['pdf', 'docx', 'csv'], accept_multiple_files=True)
+uploaded_files = st.file_uploader('Choose PDF, Word (.docx), CSV, or TXT files', type=['pdf', 'docx', 'csv', 'txt'], accept_multiple_files=True)
 
 if st.button('Process documents', type='primary', disabled=not uploaded_files):
     successful = 0

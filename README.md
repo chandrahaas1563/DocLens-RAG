@@ -13,7 +13,7 @@ Ask questions, explore diagrams, and summarize documents — with sources you ca
   <img src="https://img.shields.io/badge/ChromaDB-Vector_Search-7C3AED?style=for-the-badge" alt="ChromaDB vector search" />
 </p>
 
-**PDF · Word · CSV** &nbsp; / &nbsp; **Local OCR** &nbsp; / &nbsp; **Visual interpretation**
+**PDF · Word · CSV · TXT** &nbsp; / &nbsp; **Local OCR** &nbsp; / &nbsp; **Visual interpretation**
 
 [Explore features](#-built-for-more-than-plain-text) · [Get started](#-quick-start) · [How it works](#-under-the-hood) · [Configuration](#-configuration)
 
@@ -95,7 +95,7 @@ python -m streamlit run app.py
 | Step | What to do |
 | :--- | :--- |
 | **1 · Choose** | Select **RAG**, **Summarization**, or **Both**. |
-| **2 · Upload** | Add PDF, DOCX, or CSV files. |
+| **2 · Upload** | Add PDF, DOCX, CSV, or TXT files. |
 | **3 · Process** | Set extraction options and click **Process documents**. |
 | **4 · Inspect** | Enable **Show extraction preview** to review text and warnings. |
 | **5 · Explore** | Ask a question or click **Summarize documents**. |
@@ -107,7 +107,7 @@ The **Read Images and Diagrams (OCR + Groq vision)** checkbox controls both loca
 
 ```mermaid
 flowchart TD
-    A["PDF · DOCX · CSV"] --> B["Extract document content"]
+    A["PDF · DOCX · CSV · TXT"] --> B["Extract document content"]
     B --> C["Native text + local OCR"]
     B -. "Image-bearing PDF pages / Word images" .-> D["Groq visual interpretation"]
     C --> E["Extracted documents + source locations"]
@@ -135,17 +135,19 @@ flowchart TD
 
 **Hosted generation:** Groq answers, summaries, and visual interpretation.
 
-## 📂 Three formats, meaningful source locations
+## 📂 Four formats, meaningful source locations
 
 | Format | What gets extracted | How sources are identified |
 | :--- | :--- | :--- |
 | **PDF** | Selectable text, scanned text, and optional visual descriptions | Page number |
 | **Word `.docx`** | Body paragraphs, tables, and embedded raster images | Body block |
 | **CSV** | String values, including quoted multiline fields | Logical record |
+| **TXT** | Plain text, preserving paragraphs and line breaks | Text document |
 
 <details>
 <summary><strong>Format details and boundaries</strong></summary>
 
+- TXT supports UTF-8, BOM-marked UTF-16/UTF-32, and inferred Windows-1252 with a warning. Text files use no OCR or vision calls and work with previews, Q&A, and summaries.
 - Convert legacy `.doc` files to `.docx` before uploading.
 - Word headers, footers, comments, and automatic list numbering are not extracted.
 - For Word diagrams with separate shapes or overlaid arrows, export to PDF to analyze the composed page.
@@ -207,7 +209,7 @@ English data is installed by `setup_ocr.py` from the official Tesseract `tessdat
 doclens-rag/
 ├── app.py                    # Streamlit interface
 ├── rag_backend.py            # Indexing, retrieval, answers, summaries
-├── document_extraction.py    # Format routing, DOCX and CSV extraction
+├── document_extraction.py    # Format routing, DOCX, CSV and TXT extraction
 ├── pdf_extraction.py         # PDF text extraction and OCR
 ├── vision_extraction.py      # Groq vision and per-run image caching
 ├── setup_ocr.py              # English OCR data setup
