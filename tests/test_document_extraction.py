@@ -1,9 +1,43 @@
 import tempfile, unittest
 from pathlib import Path
 from zipfile import ZipFile
+from unittest.mock import MagicMock
 from document_extraction import load_documents, source_location
 
 class ParserTests(unittest.TestCase):
+    def test_txt_encodings_and_no_vision(self):
+        text = 'Notes about café\n\nKeep this paragraph intact.'
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / 'notes.TXT'
+            for encoding in ('utf-8', 'utf-8-sig', 'utf-16', 'utf-32', 'cp1252'):
+                with self.subTest(encoding=encoding):
+                    p.write_bytes(text.encode(encoding))
+                    reader = MagicMock()
+                    docs = load_documents(p, vision_reader=reader)
+                    self.assertEqual(len(docs), 1)
+                    self.assertEqual(docs[0].page_content, text)
+                    self.assertEqual(source_location(docs[0].metadata), 'Text document')
+                    self.assertEqual(docs[0].metadata['file_type'], 'txt')
+                    self.assertFalse(docs[0].metadata['ocr_used'])
+                    self.assertFalse(docs[0].metadata['vision_used'])
+                    reader.assert_not_called()
+                    if encoding == 'cp1252':
+                        self.assertIn('Windows-1252', docs[0].metadata['warning'])
+
+    def test_empty_txt(self):
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / 'empty.txt'
+            for text in ('', ' \n\t'):
+                p.write_text(text, encoding='utf-8')
+                self.assertEqual(load_documents(p), [])
+
+    def test_invalid_txt_encoding(self):
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / 'invalid.txt'
+            p.write_bytes(b'\xff\xfe\x41')
+            with self.assertRaisesRegex(ValueError, 'Save the file as UTF-8'):
+                load_documents(p)
+
     def test_csv(self):
         with tempfile.TemporaryDirectory() as t:
             p=Path(t)/'data.csv'; p.write_text('Name,Code,Note\nAlice,001,"line one\nline two"\nBob,002,ok,extra\n',encoding='utf-8-sig')
