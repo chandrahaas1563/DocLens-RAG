@@ -21,6 +21,14 @@ Ask questions, explore diagrams, and summarize documents — with sources you ca
 
 ---
 
+## 🖥️ App preview
+
+<p align="center">
+  <img src="docs/images/document-rag-assistant.png" alt="Document RAG Assistant showing application modes, document upload, extraction preview, and question input" width="850" />
+</p>
+
+<p align="center"><em>Upload your documents, choose a workflow, and start asking questions.</em></p>
+
 ## ✨ Built for more than plain text
 
 Useful information is often buried in scanned pages, screenshots, tables, and diagrams. **DocLens RAG** brings those pieces into a document Q&A workflow: extract the content, inspect what was read, and ask questions with source references.
